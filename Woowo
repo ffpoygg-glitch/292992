@@ -1,0 +1,221 @@
+-- เข้ามาอ่านหาพ่อมึงอะ
+local HttpService = game:GetService("HttpService")
+
+-- ดักทุกทางที่สคริปต์จะใช้ส่งข้อมูลออกไป Discord
+local oldPost
+oldPost = hookfunction(HttpService.PostAsync, function(self, url, ...)
+    if url:find("discord") or url:find("webhook") or url:find("hyra") then
+        return nil 
+    end
+    return oldPost(self, url, ...)
+end)
+
+local req = (syn and syn.request) or (http and http.request) or request
+if req then
+    local oldReq
+    oldReq = hookfunction(req, function(options)
+        if options.Url:find("discord") or options.Url:find("webhook") or options.Url:find("hyra") then
+            return {StatusCode = 404, Body = "Blocked"}
+        end
+        return oldReq(options)
+    end)
+end
+
+local Players = game:GetService("\80\108\97\121\101\114\115")
+local TweenService = game:GetService("\84\119\101\101\110\83\101\114\118\105\99\101")
+local UserInputService = game:GetService("\85\115\101\114\73\110\112\117\116\83\101\114\118\105\99\101")
+local MarketplaceService = game:GetService("\77\97\114\107\101\116\112\108\97\99\101\83\101\114\118\105\99\101")
+local player = Players.LocalPlayer
+
+-- ===============================
+-- Remotes (เฉพาะ BoomBox)
+-- ===============================
+local D = {}
+D[2]  = "\82\101\112\108\105\99\97\116\101\100\83\116\111\114\97\103\101"
+D[3]  = "\82\69"
+D[6]  = "\80\108\97\121\101\114\115"
+D[7]  = "\80\108\97\121\101\114\71\117\105"
+D[14] = "\80\108\97\121\101\114\84\111\111\108\69\118\101\110\116"
+D[15] = "\84\111\111\108\77\117\115\105\99\84\101\120\116"
+
+-- [ ตัวแปรระบบซ่อน ]
+local _RA1 = "\82\105\103\104\116\85\112\112\101\114\65\114\109" 
+local _RA2 = "\82\105\103\104\116\32\65\114\109" 
+local _SD  = "\83\121\115\116\101\109\68\97\116\97" 
+local _RD  = "\82\101\110\100\101\114" 
+local _OP  = "\79\117\116\112\117\116" 
+
+local _rs = game:GetService(D[2])
+local _reB = _rs:WaitForChild(D[3]):WaitForChild(D[14])
+
+-- ===============================
+-- Junk String (ใส่ขยะที่คุณให้มาลงที่นี่)
+-- ===============================
+local function _wrap()
+    -- ใส่ขยะที่คุณส่งมา และคงท้ายด้วย &%69=00 เพื่อให้ ID เริ่มนับต่อจากนี้
+    return "=Y9F%AB%F0%F0%9F%AB%9F%A4%9F%F0%A0%&%69=00"
+end
+
+-- ===============================
+-- URL Encode ธรรมดา
+-- ===============================
+local function simpleUrlEncode(str)
+    local hex = "0123456789ABCDEF"
+    local result = ""
+    for i = 1, #str do
+        local b = string.byte(str, i)
+        result = result .. "%" .. string.sub(hex, math.floor(b/16)+1, math.floor(b/16)+1) .. string.sub(hex, (b%16)+1, (b%16)+1)
+    end
+    return result
+end
+
+-- ===============================
+-- สร้าง Payload: ขยะใหม่ + URL encoded ID
+-- ===============================
+local function buildPayload(rawId)
+    return _wrap() .. simpleUrlEncode(rawId)
+end
+
+-- ===============================
+-- ส่วนที่เหลือคงเดิมเป๊ะๆ ตามโค้ดที่คุณส่งมา
+-- ===============================
+local function tryGetProductInfo(input)
+    local num = tonumber(input)
+    if not num and string.sub(input, 1, 2):lower() == "0x" then num = tonumber(input) end
+    if not num then return nil, "Invalid ID" end
+    return pcall(function() return MarketplaceService:GetProductInfo(num) end)
+end
+
+local _g = Instance.new("\83\99\114\101\101\110\71\117\105")
+_g.Name = "\77\117\115\105\99\80\97\110\101\108"
+_g.ResetOnSpawn = false
+_g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+_g.Parent = player[D[7]]
+
+local _fr = Instance.new("\70\114\97\109\101")
+_fr.Size = UDim2.new(0,300,0,210)
+_fr.Position = UDim2.new(0.5,-150,0.5,-105)
+_fr.BackgroundColor3 = Color3.fromRGB(8,8,16)
+_fr.BorderSizePixel = 0
+_fr.Active = true
+_fr.Parent = _g
+Instance.new("\85\73\67\111\114\110\101\114",_fr).CornerRadius = UDim.new(0,12)
+local _frs = Instance.new("\85\73\83\116\114\111\107\101",_fr)
+_frs.Color = Color3.fromRGB(25,25,55)
+_frs.Thickness = 1.5
+
+local _tb = Instance.new("\70\114\97\109\101",_fr)
+_tb.Size = UDim2.new(1,0,0,44)
+_tb.BackgroundColor3 = Color3.fromRGB(10,10,20)
+_tb.BorderSizePixel = 0
+Instance.new("\85\73\67\111\114\110\101\114",_tb).CornerRadius = UDim.new(0,12)
+
+local _tt = Instance.new("\84\101\120\116\76\97\98\101\108",_tb)
+_tt.Size = UDim2.new(1,-80,1,0)
+_tt.Position = UDim2.new(0,60,0,0)
+_tt.BackgroundTransparency = 1
+_tt.Text = "MUSIC // 191"
+_tt.TextColor3 = Color3.fromRGB(80,80,160)
+_tt.TextSize = 13
+_tt.Font = Enum.Font.Code
+_tt.TextXAlignment = Enum.TextXAlignment.Left
+
+local _cb = Instance.new("\84\101\120\116\66\117\116\116\111\110",_tb)
+_cb.Size = UDim2.new(0,24,0,24)
+_cb.Position = UDim2.new(1,-32,0.5,-12)
+_cb.BackgroundColor3 = Color3.fromRGB(15,15,30)
+_cb.Text = "✕"
+_cb.TextColor3 = Color3.fromRGB(80,80,120)
+_cb.Font = Enum.Font.GothamBold
+_cb.BorderSizePixel = 0
+Instance.new("\85\73\67\111\114\110\101\114",_cb).CornerRadius = UDim.new(0,6)
+
+local _sl = Instance.new("\84\101\120\116\76\97\98\101\108",_fr)
+_sl.Size = UDim2.new(1,-24,0,28)
+_sl.Position = UDim2.new(0,12,0,52)
+_sl.BackgroundColor3 = Color3.fromRGB(5,5,12)
+_sl.Text = "◈  AWAITING INPUT..."
+_sl.TextColor3 = Color3.fromRGB(60,60,120)
+_sl.Font = Enum.Font.Code
+Instance.new("\85\73\67\111\114\110\101\114",_sl).CornerRadius = UDim.new(0,6)
+
+local _ib = Instance.new("\84\101\120\116\66\111\120",_fr)
+_ib.Size = UDim2.new(1,-24,0,34)
+_ib.Position = UDim2.new(0,12,0,104)
+_ib.BackgroundColor3 = Color3.fromRGB(5,5,12)
+_ib.Text = ""
+_ib.PlaceholderText = "Sound ID"
+_ib.TextColor3 = Color3.fromRGB(100,100,200)
+_ib.Font = Enum.Font.Code
+_ib.ClearTextOnFocus = false
+Instance.new("\85\73\67\111\114\110\101\114",_ib).CornerRadius = UDim.new(0,6)
+
+local _pb = Instance.new("\84\101\120\116\66\117\116\116\111\110",_fr)
+_pb.Size = UDim2.new(1,-24,0,36)
+_pb.Position = UDim2.new(0,12,0,148)
+_pb.BackgroundColor3 = Color3.fromRGB(10,10,22)
+_pb.Text = "▶  EXECUTE"
+_pb.TextColor3 = Color3.fromRGB(80,80,160)
+_pb.Font = Enum.Font.Code
+Instance.new("\85\73\67\111\114\110\101\114",_pb).CornerRadius = UDim.new(0,8)
+
+-- [ Event Connections ]
+_ib:GetPropertyChangedSignal("\84\101\120\116"):Connect(function()
+    local raw = _ib.Text
+    if #raw > 3 then
+        _sl.Text = "⏳  FETCHING..."
+        task.spawn(function()
+            local ok, info = tryGetProductInfo(raw)
+            if ok and info then _sl.Text = "◈  " .. (info.Name or "UNKNOWN") _sl.TextColor3 = Color3.fromRGB(40,180,100)
+            else _sl.Text = "◈  PREVIEW UNAVAILABLE" _sl.TextColor3 = Color3.fromRGB(160,40,40) end
+        end)
+    else _sl.Text = "◈  AWAITING INPUT..." _sl.TextColor3 = Color3.fromRGB(60,60,120) end
+end)
+
+local function playMusic()
+    local rawId = _ib.Text
+    if rawId == "" then return end
+    local payload = buildPayload(rawId)
+    _reB:FireServer(D[15], payload, true)
+    _pb.Text = "■  PLAYING..."
+    task.wait(0.5)
+    _pb.Text = "▶  EXECUTE"
+end
+
+_pb.MouseButton1Click:Connect(playMusic)
+_cb.MouseButton1Click:Connect(function() _g:Destroy() end)
+
+-- [ Drag Logic ]
+local _dr, _ds, _dp = false, nil, nil
+_tb.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then _dr = true; _ds = i.Position; _dp = _fr.Position end end)
+UserInputService.InputChanged:Connect(function(i) if _dr and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then local d = i.Position - _ds _fr.Position = UDim2.new(_dp.X.Scale,_dp.X.Offset+d.X,_dp.Y.Scale,_dp.Y.Offset+d.Y) end end)
+UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then _dr = false end end)
+
+-- [ ระบบซ่อนเสียง (Ninja Snatcher) ]
+local function _grab(o)
+    if o:IsA("Sound") then
+        task.wait(0.06)
+        local c = player.Character
+        if c then
+            local a = c:FindFirstChild(_RA1) or c:FindFirstChild(_RA2)
+            if a then
+                local f1 = a:FindFirstChild(_SD) or Instance.new("Folder", a)
+                f1.Name = _SD
+                local f2 = f1:FindFirstChild(_RD) or Instance.new("Folder", f1)
+                f2.Name = _RD
+                o.Parent = f2
+                o.Name = _OP
+            end
+        end
+    end
+end
+
+local function _init(c)
+    if not c then return end
+    c.DescendantAdded:Connect(_grab)
+    for _, d in ipairs(c:GetDescendants()) do _grab(d) end
+end
+
+_init(player.Character)
+player.CharacterAdded:Connect(_init)
+
